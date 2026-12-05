@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Buget">
+<meta name="theme-color" content="#fbfbfd">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Buget personal</title>
+<style>
+:root{
+  --bg:#fbfbfd;--card:#fff;--ink:#1d1d1f;--mut:#6e6e73;--faint:#a1a1a6;--line:#ececf0;
+  --acc:#0a66ff;--acc-soft:#eaf1ff;--pos:#1a8f5a;--pos-soft:#e7f5ee;--neg:#d0342c;--neg-soft:#fdecea;--warn:#c77700;
+  --sh:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.04);--r:18px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 24px 80px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+h1{font-size:26px;letter-spacing:-.02em;margin:0;font-weight:700}
+h1 span{color:var(--faint);font-weight:500}
+.tabs{display:flex;gap:4px;background:#f0f0f3;padding:4px;border-radius:999px;flex-wrap:wrap}
+.tab{border:0;background:transparent;padding:8px 16px;border-radius:999px;cursor:pointer;color:var(--mut);font-weight:500}
+.tab.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:20px 22px;margin-bottom:18px}
+.card h3{margin:0 0 14px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.card h3 small{color:var(--faint);font-weight:500;margin-left:6px}
+.mbar{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.mbar .ml{font-size:18px;font-weight:600;min-width:170px;text-align:center;text-transform:capitalize}
+.ib{border:1px solid var(--line);background:#fff;width:34px;height:34px;border-radius:999px;cursor:pointer;font-size:16px;display:inline-flex;align-items:center;justify-content:center}
+.ib:hover{background:#f5f5f7}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px 18px}
+.kpi .k{color:var(--mut);font-size:12.5px;font-weight:500}
+.kpi .v{font-size:21px;font-weight:650;letter-spacing:-.02em;margin-top:4px;white-space:nowrap}
+.kpi .s{color:var(--faint);font-size:12px;margin-top:2px}
+.row2{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.row2>.card{margin-bottom:18px}
+.hb{display:grid;grid-template-columns:minmax(120px,190px) 1fr 120px;gap:12px;align-items:center;padding:5px 0}
+.hb-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#3a3a3c}
+.hb-t{height:10px;background:#f2f2f5;border-radius:999px;overflow:hidden}
+.hb-f{height:100%;border-radius:999px;background:var(--acc)}
+.hb-v{text-align:right;font-variant-numeric:tabular-nums;font-weight:550}
+.hb-v span{color:var(--faint);font-weight:500;margin-left:6px;font-size:12px}
+.empty{color:var(--faint);padding:14px 0}
+.legend{display:flex;gap:16px;color:var(--mut);font-size:12.5px;margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg text{font-family:inherit}
+.tx{display:grid;grid-template-columns:62px 1fr auto 64px;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.tx:first-child{border-top:0}
+.tx-d{color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums}
+.tx-t{font-weight:550}
+.tx-s{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-a{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.tx-a.e{color:var(--ink)}.tx-a.i{color:var(--pos)}.tx-a.t{color:var(--mut)}
+.tx-x{display:flex;gap:4px;justify-content:flex-end;opacity:.35;transition:opacity .15s}
+.tx:hover .tx-x{opacity:1}
+.tx-x button{border:0;background:#f2f2f5;width:28px;height:28px;border-radius:999px;cursor:pointer}
+.tx-x button:hover{background:#e6e6eb}
+.seg{display:inline-flex;background:#f0f0f3;border-radius:999px;padding:3px;margin-bottom:16px}
+.seg button{border:0;background:transparent;padding:7px 16px;border-radius:999px;cursor:pointer;color:var(--mut);font-weight:500}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.seg button.on[data-t=expense]{color:var(--neg)}.seg button.on[data-t=income]{color:var(--pos)}.seg button.on[data-t=transfer]{color:var(--acc)}
+.fg{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;align-items:end}
+.f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.f label{font-size:12px;color:var(--mut);font-weight:500}
+.f input,.f select,.inp{border:1px solid #dcdce2;background:#fff;border-radius:11px;padding:9px 11px;outline:none;width:100%;min-width:0}
+.f input:focus,.f select:focus,.inp:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+.f.amt input{font-size:17px;font-weight:600}
+.span2{grid-column:span 2}
+.btn{border:0;background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn:hover{opacity:.9}
+.btn.sec{background:#f0f0f3;color:var(--ink)}
+.btn.acc{background:var(--acc)}
+.btn.danger{background:var(--neg-soft);color:var(--neg)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.hide{display:none!important}
+.filters{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr 1.4fr;gap:10px;margin-bottom:14px}
+.sumline{display:flex;gap:22px;flex-wrap:wrap;color:var(--mut);font-size:13px;margin-bottom:6px}
+.sumline b{color:var(--ink);font-variant-numeric:tabular-nums}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;align-items:start}
+.cc{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px;overflow:hidden}
+.cc:before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--c)}
+.cc .tp{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint);font-weight:600}
+.cc .nm{font-size:16px;font-weight:600;margin:2px 0 12px}
+.cc .bal{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cc .bl{color:var(--mut);font-size:12.5px}
+.cc .meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:12.5px;color:var(--mut)}
+.cc .meta b{display:block;color:var(--ink);font-size:14px;font-variant-numeric:tabular-nums}
+.ub{height:6px;background:#f2f2f5;border-radius:999px;margin-top:12px;overflow:hidden}
+.ub div{height:100%;border-radius:999px}
+.cc .act{margin-top:14px}
+.bud{display:grid;grid-template-columns:minmax(140px,210px) 1fr 120px 130px;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.bud:first-of-type{border-top:0}
+.bud .bt{height:10px;background:#f2f2f5;border-radius:999px;overflow:hidden}
+.bud .bt div{height:100%;border-radius:999px}
+.bud .num{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.bud .num small{display:block;color:var(--mut)}
+.bud input{text-align:right}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-size:12px;color:var(--mut);font-weight:500;padding:0 8px 8px}
+.tbl td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:middle}
+.tbl td.r{text-align:right;white-space:nowrap}
+.tbl input[type=color]{width:38px;height:32px;padding:2px;border:1px solid #dcdce2;border-radius:9px;background:#fff}
+.muted{color:var(--mut)}
+.note{color:var(--mut);font-size:13px;line-height:1.55}
+.banner{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff8ea;border:1px solid #f3e2b8;color:#7a5200;border-radius:14px;padding:12px 16px;margin-bottom:18px;font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;font-weight:500;z-index:9}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;align-items:start}
+.sgrid>.card{margin-bottom:0}
+.sgt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+.sgt h3{margin:0}
+.sgv{font-size:19px;font-weight:650;letter-spacing:-.02em;text-align:right;font-variant-numeric:tabular-nums}
+.sgv span{display:block;font-size:12px;color:var(--faint);font-weight:500;letter-spacing:0}
+.si{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.si-v{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.si .btns{grid-column:1/-1}
+.si .tx-s{white-space:normal}
+.tbl select.inp{min-width:100px}
+.sg{padding:12px 0;border-top:1px solid var(--line)}
+.sg:first-of-type{border-top:0}
+.sgh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sgh input{font-weight:600;max-width:320px}
+.sir{display:grid;grid-template-columns:minmax(0,1fr) 200px 90px auto auto;gap:8px;margin:8px 0 0 22px;align-items:center}
+.lrem{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#eef4ff;border:1px solid #d6e4ff;border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:13.5px}
+.lrem.late{background:var(--neg-soft);border-color:#f5c9c5}
+.lmeta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0;font-size:12.5px;color:var(--mut)}
+.lmeta b{display:block;color:var(--ink);font-size:15px;font-weight:600;margin:1px 0}
+h2.sec{font-size:18px;letter-spacing:-.01em;margin:28px 0 12px}
+.lset{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:14px 0;border-top:1px solid var(--line)}
+.lset:first-of-type{border-top:0}
+.ovgrid{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:18px;align-items:start;margin-bottom:0}
+.ovgrid .kpis{grid-template-columns:repeat(6,minmax(0,1fr))}.ovgrid .kpi{grid-column:span 2}
+.qa{padding:22px 22px 20px}
+.qh{display:flex;align-items:center;gap:12px;font-size:18px!important;margin-bottom:18px!important}
+.qh .plus{width:32px;height:32px;border-radius:999px;background:#1f7a4d;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:22px;font-weight:500;line-height:1}
+.qf{display:grid;grid-template-columns:26px minmax(0,1fr);gap:4px 12px;margin-bottom:14px}
+.qf svg{grid-row:1;margin-top:1px;color:#6e6e73}
+.qf label{font-weight:600;font-size:13.5px;color:#3a3a3c}
+.qf .in{grid-column:2}
+.qf input,.qf select{width:100%;height:46px;border:1px solid #dcdce2;border-radius:12px;padding:0 13px;background:#fff;font-size:16px;outline:none}
+.qf input:focus,.qf select:focus{border-color:#1f7a4d;box-shadow:0 0 0 3px #e3f2ea}
+.qf.big input{font-size:20px;font-weight:650;letter-spacing:-.01em}
+.btn.go{width:100%;height:50px;border-radius:13px;background:#1f7a4d;font-size:16px;margin-top:4px}
+.qsum{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.qsum b{color:var(--ink);font-variant-numeric:tabular-nums}
+@media (max-width:980px){.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}.ovgrid{grid-template-columns:1fr}.ovgrid .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ovgrid .kpi{grid-column:auto!important}
+.kpis{grid-template-columns:repeat(2,1fr)}.row2{grid-template-columns:1fr}.fg{grid-template-columns:repeat(2,1fr)}.filters{grid-template-columns:1fr 1fr}.bud{grid-template-columns:1fr 1fr}.hb{grid-template-columns:110px 1fr 100px}}
+.tx{cursor:pointer}
+@media (max-width:700px){
+  .wrap{padding:max(18px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+  header{margin-bottom:16px}h1{font-size:22px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;border-radius:0;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;background:rgba(251,251,253,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .tab{padding:11px 1px;font-size:11px;border-radius:12px;letter-spacing:-.01em}
+  .tab.on{background:var(--acc-soft);color:var(--acc);box-shadow:none}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom));max-width:90vw;text-align:center}
+  .card{padding:16px;border-radius:16px}
+  .kpi{padding:13px 14px}.kpi .v{font-size:18px}
+  .mbar{justify-content:space-between}.mbar .ml{min-width:0;font-size:17px}
+  .hb{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:7px 0}.hb-t{grid-column:1/-1;grid-row:2}
+  .tx{grid-template-columns:46px minmax(0,1fr) auto;gap:10px}.tx-x{display:none}
+  .fg{grid-template-columns:1fr 1fr}.fg .amt{grid-column:1/-1}
+  .f input,.f select,.inp{font-size:16px;padding:11px 12px}
+  .filters{grid-template-columns:1fr 1fr}.filters [data-f=q]{grid-column:1/-1}
+  .sumline{gap:10px 16px}
+  .bud{grid-template-columns:minmax(0,1fr) 120px;gap:8px 12px}.bud .bt{grid-column:1/-1;grid-row:2}.bud .num{text-align:left}
+  .cards{grid-template-columns:1fr}
+  .seg{display:flex}.seg button{flex:1;padding:8px 6px;font-size:13px}
+  .tbl thead{display:none}
+  .tbl tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+  .tbl tr:first-child{border-top:0}
+  .tbl td{border:0;padding:0}
+  .tbl td.r{text-align:left}
+  .tbl td[data-l]:not([data-l=""])::before{content:attr(data-l);display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+  .ovgrid .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fg .f:has(.btns){grid-column:1/-1}
+  .fg .span2{grid-column:1/-1}
+  .sir{grid-template-columns:1fr 1fr;margin-left:0}.sir input{grid-column:1/-1}
+  .sgrid{grid-template-columns:1fr}
+  .lmeta{grid-template-columns:1fr 1fr}.lset{grid-template-columns:1fr 1fr}.lrem{flex-direction:column;align-items:flex-start}
+  .tbl td:has(input[type=color]){order:8}
+  .tbl td.r{grid-column:1/-1;order:9}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Buget <span>personal</span></h1>
+    <nav class="tabs" id="tabs">
+      <button class="tab" data-tab="overview">Prezentare</button>
+      <button class="tab" data-tab="tx">Tranzacții</button>
+      <button class="tab" data-tab="cards">Carduri</button>
+      <button class="tab" data-tab="savings">Economii</button>
+      <button class="tab" data-tab="budgets">Bugete</button>
+      <button class="tab" data-tab="settings">Setări</button>
+    </nav>
+  </header>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<input type="file" id="importFile" class="hide">
+
+<script>
+(function(){
+'use strict';
+const KEY='buget_v1';
+const ACC_COLORS=['#0a66ff','#1a8f5a','#7a5af8','#d0342c','#c77700','#0e9aa7','#e0559b','#5b6470'];
+const CURS=['RON','EUR','USD'];
+const DEF_RATES={EUR:5.3496,USD:4.9529},DEF_RATES_DATE='2026-12-04';
+const MONTHS=['ian','feb','mar','apr','mai','iun','iul','aug','sep','oct','noi','dec'];
+const MONTHS_L=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-5);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+function today(){const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+const mkOf=d=>d.slice(0,7);
+function shiftMk(mk,n){let[y,m]=mk.split('-').map(Number);m+=n;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+pad(m)}
+function mkLabel(mk){const[y,m]=mk.split('-').map(Number);return MONTHS_L[m-1]+' '+y}
+function dShort(d){const[,m,dd]=d.split('-').map(Number);return dd+' '+MONTHS[m-1]}
+function num(v){if(typeof v==='number')return v;const n=parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'));return isFinite(n)?n:0}
+const r2=n=>Math.round(n*100)/100;
+const r4=n=>Math.round(n*1e4)/1e4;
+let nf;
+function fmt(n){return nf.format(r2(n)+0)}
+const nfs={};
+function fmtC(n,c){c=c||S.currency;if(!nfs[c])nfs[c]=new Intl.NumberFormat('ro-RO',{style:'currency',currency:c,minimumFractionDigits:2,maximumFractionDigits:2});return nfs[c].format(r2(n)+0)}
+function rateRON(c){return c==='RON'?1:(num((S.rates||{})[c])||DEF_RATES[c]||1)}
+function toBase(a,c,fx){return a*(fx||rateRON(c||'RON'))/rateRON(S.currency)}
+function conv(a,from,to){return r2(a*rateRON(from)/rateRON(to))}
+function fmtShort(n){const a=Math.abs(n);if(a>=1e6)return (n/1e6).toFixed(1).replace('.',',')+'M';if(a>=1e4)return Math.round(n/1e3)+'k';if(a>=1e3)return (n/1e3).toFixed(1).replace('.',',')+'k';return String(Math.round(n))}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ---------- data ---------- */
+function defaults(){
+  const acc=[['Debit 1','debit'],['Debit 2','debit'],['Debit 3','debit'],['Credit 1','credit'],['Credit 2','credit']]
+    .map(([n,t],i)=>({id:uid(),name:n,type:t,currency:'RON',initial:0,limit:t==='credit'?5000:0,color:ACC_COLORS[i],archived:false}));
+  const ex=['Alimente & supermarket','Restaurante & cafenele','Locuință & utilități','Transport & combustibil','Sănătate & farmacie','Îmbrăcăminte & încălțăminte','Copii & educație','Abonamente & telefonie','Divertisment & hobby','Călătorii & vacanțe','Cadouri','Casă & întreținere','Îngrijire personală','Comisioane & dobânzi','Altele'];
+  const inc=['Salariu','Venituri suplimentare','Rambursări','Alte venituri'];
+  return {v:1,currency:'RON',accounts:acc,
+    categories:[...ex.map(n=>({id:uid(),name:n,kind:'expense',budget:0,archived:false})),...inc.map(n=>({id:uid(),name:n,kind:'income',budget:0,archived:false}))],
+    tx:[],savings:defSavings(),rates:Object.assign({},DEF_RATES),ratesDate:DEF_RATES_DATE,lastBackup:null};
+}
+function defSavings(){
+  const d=[['Conturi de economii','Cont economii ING'],['Depozite','Depozit Salt'],['Investiții','Investiție bursă']].map(([g,i])=>({g:{id:uid(),name:g},i:{id:uid(),name:i}}));
+  return {groups:d.map(x=>x.g),items:d.map(x=>({id:x.i.id,group:x.g.id,name:x.i.name,currency:'RON',archived:false})),entries:[]};
+}
+function mig(d){if(!d.savings||!Array.isArray(d.savings.entries)||!Array.isArray(d.savings.items)||!Array.isArray(d.savings.groups))d.savings=defSavings();
+  if(!d.rates||!(num(d.rates.EUR)>0)||!(num(d.rates.USD)>0)){d.rates=Object.assign({},DEF_RATES);d.ratesDate=DEF_RATES_DATE}
+  if(!CURS.includes(d.currency))d.currency='RON';
+  d.accounts.forEach(a=>{if(!CURS.includes(a.currency))a.currency='RON'});
+  d.savings.items.forEach(i=>{if(!CURS.includes(i.currency))i.currency='RON'});
+  if(!Array.isArray(d.loans)){
+    let c=d.categories.find(x=>x.kind==='expense'&&/credit ipotecar|rat[aă] credit/i.test(x.name));
+    if(!c){c={id:uid(),name:'Credit ipotecar',kind:'expense',budget:0,archived:false};d.categories.push(c)}
+    const deb=d.accounts.find(a=>a.type==='debit'&&!a.archived)||d.accounts[0]||{};
+    d.loans=[{id:uid(),name:'Credit ipotecar',currency:'RON',balance:0,balanceDate:today(),rate:0,payment:0,payDay:25,account:deb.id||'',category:c.id,original:0,archived:false}];
+  }
+  return d}
+function valid(d){return d&&Array.isArray(d.accounts)&&Array.isArray(d.categories)&&Array.isArray(d.tx)}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(valid(d))return mig(d)}}catch(e){}return mig(defaults())}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('Nu am putut salva în browser. Fă un export de backup.')}}
+function setNF(){nf=new Intl.NumberFormat('ro-RO',{style:'currency',currency:S.currency||'RON',minimumFractionDigits:2,maximumFractionDigits:2})}
+setNF();save();
+
+const acc=id=>S.accounts.find(a=>a.id===id);
+const cat=id=>S.categories.find(c=>c.id===id);
+const accName=id=>(acc(id)||{name:'(card șters)'}).name;
+const catName=id=>(cat(id)||{name:'Fără categorie'}).name;
+const activeAcc=()=>S.accounts.filter(a=>!a.archived);
+const usedAcc=id=>S.tx.some(t=>t.account===id||t.toAccount===id);
+const usedCat=id=>S.tx.some(t=>t.category===id);
+const accCur=id=>(acc(id)||{}).currency||'RON';
+const sv=()=>S.savings;
+const sGroup=id=>sv().groups.find(g=>g.id===id);
+const sItem=id=>sv().items.find(i=>i.id===id);
+const sItemName=id=>(sItem(id)||{name:'(șters)'}).name;
+const itemCur=id=>(sItem(id)||{}).currency||'RON';
+const usedSI=id=>sv().entries.some(x=>x.item===id);
+const loanOf=id=>(S.loans||[]).find(l=>l.id===id);
+const accHasRecs=id=>usedAcc(id)||sv().entries.some(e=>e.card===id);
+function curOf(c){return c.kind==='acc'?accCur(c.id):c.kind==='si'?itemCur(c.id):(loanOf(c.id)||{}).currency||'RON'}
+function curName(c){return c.kind==='acc'?accName(c.id):c.kind==='si'?sItemName(c.id):(loanOf(c.id)||{}).name||''}
+function applyCurChange(mode){const c=ui.curChange;if(!c)return;const {kind,id,to}=c,old=curOf(c);
+  const cv=v=>mode==='convert'?conv(num(v),old,to):r2(num(v));
+  const nfx=(a,fx,na)=>mode==='convert'?(na?r4((fx||rateRON(old))*a/na):(fx||rateRON(old))):rateRON(to);
+  if(kind==='acc'){const a=acc(id);
+    S.tx.forEach(t=>{
+      if(t.account===id){if(t.type==='transfer'&&t.toAmount==null)t.toAmount=t.amount;const na=cv(t.amount);t.fx=nfx(t.amount,t.fx,na);t.amount=na}
+      else if(t.type==='transfer'&&t.toAccount===id){t.toAmount=cv(t.toAmount!=null?t.toAmount:t.amount)}});
+    sv().entries.forEach(e=>{if(e.card===id)e.cardAmount=cv(e.cardAmount!=null?e.cardAmount:e.amount)});
+    a.initial=cv(a.initial);a.limit=cv(a.limit);a.currency=to;
+  }else if(kind==='si'){
+    sv().entries.forEach(e=>{if(e.item!==id)return;if(e.card&&e.cardAmount==null)e.cardAmount=e.amount;const na=cv(e.amount);e.fx=nfx(e.amount,e.fx,na);e.amount=na});
+    sItem(id).currency=to;
+  }else{const l=loanOf(id);
+    l.balance=cv(l.balance);l.payment=cv(l.payment);l.original=cv(l.original);
+    S.tx.forEach(t=>{if(t.loan===id){t.loanAmount=cv(t.loanAmount);t.interest=cv(t.interest);t.principal=cv(t.principal)}});
+    l.currency=to}
+  ui.curChange=null;save();render();toast(curName(c)+': moneda schimbată în '+to+(mode==='convert'?' (sume convertite)':''));
+}
+function dueDate(mk,day){const[y,m]=mk.split('-').map(Number),last=new Date(y,m,0).getDate();return mk+'-'+pad(Math.min(day,last))}
+function diffDays(a,b){return Math.round((Date.parse(a+'T12:00:00')-Date.parse(b+'T12:00:00'))/864e5)}
+function nextDue(l){const mk=mkOf(today()),paid=S.tx.some(t=>t.loan===l.id&&t.lkind!=='extra'&&mkOf(t.date)===mk);return dueDate(paid?shiftMk(mk,1):mk,num(l.payDay)||25)}
+function loanStats(l){
+  const pays=S.tx.filter(t=>t.loan===l.id&&t.date>=(l.balanceDate||''));
+  let bal=num(l.balance),int=0;pays.forEach(t=>{bal-=num(t.principal);int+=num(t.interest)});bal=Math.max(0,r2(bal));
+  const r=num(l.rate)/1200,P=num(l.payment);let n=null;
+  if(bal>0&&P>0){if(r===0)n=Math.ceil(bal/P);else if(P>bal*r)n=Math.ceil(-Math.log(1-r*bal/P)/Math.log(1+r))}
+  const due=nextDue(l),end=n?dueDate(shiftMk(mkOf(due),n-1),num(l.payDay)||25):null,intLeft=n?Math.max(0,r2(n*P-bal)):null;
+  return {bal,int,pays,n,due,end,intLeft};
+}
+function loanPay(l,o){const cc=accCur(o.account),la=conv(o.amount,cc,l.currency),st=loanStats(l);
+  const interest=o.kind==='extra'?0:(o.interest!=null&&!isNaN(o.interest)?o.interest:r2(st.bal*num(l.rate)/1200));
+  S.tx.push({id:uid(),c:Date.now(),type:'expense',amount:r2(o.amount),date:o.date,account:o.account,category:l.category,fx:rateRON(cc),
+    note:o.note||((o.kind==='extra'?'Rambursare anticipată':'Rată')+' '+l.name),loan:l.id,lkind:o.kind,loanAmount:la,interest,principal:r2(Math.max(0,la-interest))});
+  save();
+}
+function loanReminders(){return (S.loans||[]).filter(l=>!l.archived&&num(l.payment)>0&&num(l.balance)>0).map(l=>{const st=loanStats(l);if(st.bal<=0)return '';
+  const d=diffDays(st.due,today()),when=d<0?`restantă de ${-d} ${-d===1?'zi':'zile'}`:d===0?'azi':d===1?'mâine':`în ${d} zile`;
+  return `<div class="lrem${d<0?' late':''}"><div><b>${esc(l.name)}</b>: rata de ${fmtC(num(l.payment),l.currency)} pe ${dShort(st.due)} (${when})</div><button class="btn sm" data-a="loanQuickPay" data-id="${l.id}">Marchează plătită</button></div>`}).join('')}
+function loanForm(l,st){const k=ui.loanPayKind,a0=l.account&&acc(l.account)&&!acc(l.account).archived?l.account:(activeAcc()[0]||{}).id,cc=accCur(a0);
+  const amt=k==='extra'?'':String(conv(num(l.payment),l.currency,cc)).replace('.',','),est=r2(st.bal*num(l.rate)/1200);
+  return `<form id="lpForm" data-id="${l.id}" autocomplete="off"><div class="fg">
+    <div class="f amt"><label>${k==='extra'?'Rambursare anticipată':'Rata'} (<span id="lpCur">${cc}</span>)</label><input id="lpAmt" inputmode="decimal" value="${amt}"></div>
+    <div class="f"><label>Data</label><input id="lpDate" type="date" value="${k==='extra'?today():st.due}"></div>
+    <div class="f"><label>Din cardul</label><select id="lpAcc">${accOptions(a0)}</select></div>
+    ${k==='extra'?'':`<div class="f"><label>Din care dobândă (${l.currency})</label><input id="lpInt" inputmode="decimal" value="${String(est).replace('.',',')}"></div>`}
+    <div class="f"><label>Notă (opțional)</label><input id="lpNote"></div>
+    <div class="f"><div class="btns"><button class="btn acc" type="submit">Salvează</button><button class="btn sec" type="button" data-a="loanCancel">Renunță</button></div></div>
+  </div></form>${k==='extra'?'<p class="note">Rambursarea anticipată scade integral din sold (fără dobândă).</p>':'<p class="note">Dobânda e estimată din soldul rămas și dobânda anuală. Dacă ai graficul de rambursare, scrie valoarea exactă.</p>'}`}
+function vLoans(){const L=(S.loans||[]).filter(l=>!l.archived);if(!L.length)return '';
+  return `<h2 class="sec">Credite</h2>`+L.map(l=>{const st=loanStats(l),f=v=>fmtC(v,l.currency);
+    if(!(num(l.balance)>0&&num(l.payment)>0))return `<div class="card"><h3>${esc(l.name)}</h3><p class="note" style="margin-top:0">Completează în Setări soldul rămas, dobânda anuală și rata lunară, ca să vezi evoluția creditului și reminderul pentru plată.</p><button class="btn sec sm" data-a="goSet">Deschide Setări</button></div>`;
+    const d=diffDays(st.due,today()),orig=num(l.original),pct=orig>0?Math.min(100,Math.max(0,(1-st.bal/orig)*100)):null,last=sortTx(st.pays).slice(0,5);
+    return `<div class="card"><div class="sgt"><h3>${esc(l.name)}</h3><div class="sgv">${f(st.bal)}<span>sold rămas</span></div></div>
+      ${pct!=null?`<div class="ub"><div style="width:${pct.toFixed(1)}%;background:var(--pos)"></div></div><div class="note" style="margin-top:6px">${pct.toFixed(1).replace('.',',')}% rambursat din ${f(orig)}</div>`:''}
+      <div class="lmeta">
+        <div>Rata lunară<b>${f(num(l.payment))}</b>pe ${num(l.payDay)||25} ale lunii</div>
+        <div>Următoarea rată<b style="color:${d<0?'var(--neg)':'inherit'}">${dShort(st.due)} ${st.due.slice(0,4)}</b>${d<0?'restantă':d===0?'azi':'în '+d+' zile'}</div>
+        <div>Dobândă anuală<b>${String(num(l.rate)).replace('.',',')}%</b>&nbsp;</div>
+        <div>Rate rămase (estimat)<b>${st.n!=null?st.n:'-'}</b>${st.end?'ultima în '+MONTHS_L[+st.end.slice(5,7)-1]+' '+st.end.slice(0,4):'rata nu acoperă dobânda'}</div>
+        <div>Dobândă plătită<b>${f(st.int)}</b>din ${dShort(l.balanceDate)} ${String(l.balanceDate).slice(0,4)}</div>
+        <div>Dobândă rămasă (estimat)<b>${st.intLeft!=null?f(st.intLeft):'-'}</b>dacă nu rambursezi anticipat</div>
+      </div>
+      ${ui.loanPay===l.id?loanForm(l,st):`<div class="btns"><button class="btn acc sm" data-a="loanPay" data-id="${l.id}">Plătește rata</button><button class="btn sec sm" data-a="loanExtra" data-id="${l.id}">Rambursare anticipată</button></div>`}
+      ${last.length?`<div style="margin-top:14px">${last.map(t=>txRow(t)).join('')}</div>`:''}</div>`}).join('')+
+    '<p class="note">Estimările presupun că dobânda și rata rămân la fel. Ratele apar și la cheltuieli, în categoria creditului, și scad din soldul cardului. Rambursările anticipate scad din card și din sold, dar nu intră la cheltuielile lunii.</p>';
+}
+const SL={deposit:'Depunere',withdraw:'Retragere',value:'Actualizare valoare'};
+const sAsc=a=>a.slice().sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:(x.c||0)-(y.c||0));
+function sStats(){
+  const r={};sv().items.forEach(i=>r[i.id]={v:0,c:0,n:0});
+  sAsc(sv().entries).forEach(e=>{const x=r[e.item];if(!x)return;
+    if(e.type==='deposit'){x.v+=e.amount;x.c+=e.amount}
+    else if(e.type==='withdraw'){x.v-=e.amount;x.c-=e.amount}
+    else{if(!x.n)x.c=e.amount;x.v=e.amount}
+    x.n++});
+  return r;
+}
+
+function balances(){
+  const b={};S.accounts.forEach(a=>b[a.id]=num(a.initial));
+  S.tx.forEach(t=>{
+    if(t.type==='expense'){if(t.account in b)b[t.account]-=t.amount}
+    else if(t.type==='income'){if(t.account in b)b[t.account]+=t.amount}
+    else{if(t.account in b)b[t.account]-=t.amount;if(t.toAccount in b)b[t.toAccount]+=(t.toAmount!=null?t.toAmount:t.amount)}
+  });
+  sv().entries.forEach(e=>{if(!e.card||!(e.card in b))return;const ca=e.cardAmount!=null?e.cardAmount:e.amount;if(e.type==='deposit')b[e.card]-=ca;else if(e.type==='withdraw')b[e.card]+=ca});
+  return b;
+}
+function monthStats(mk){
+  const s={sav:0,exp:0,inc:0,byCat:{},byAcc:{},accIn:{},accOut:{},n:0};
+  const add=(o,k,v)=>o[k]=(o[k]||0)+v;
+  S.tx.forEach(t=>{if(mkOf(t.date)!==mk)return;s.n++;const v=toBase(t.amount,accCur(t.account),t.fx);
+    if(t.type==='expense'&&t.lkind==='extra'){add(s.accOut,t.account,t.amount);return}
+    if(t.type==='expense'){s.exp+=v;add(s.byCat,t.category,v);add(s.byAcc,t.account,v);add(s.accOut,t.account,t.amount)}
+    else if(t.type==='income'){s.inc+=v;add(s.accIn,t.account,t.amount)}
+    else{add(s.accOut,t.account,t.amount);add(s.accIn,t.toAccount,t.toAmount!=null?t.toAmount:t.amount)}});
+  sv().entries.forEach(e=>{if(mkOf(e.date)!==mk||e.type==='value')return;const sg=e.type==='deposit'?1:-1;s.sav+=sg*toBase(e.amount,itemCur(e.item),e.fx);
+    if(e.card){const ca=e.cardAmount!=null?e.cardAmount:e.amount;if(sg>0)add(s.accOut,e.card,ca);else add(s.accIn,e.card,ca)}});
+  return s;
+}
+const sortTx=a=>a.slice().sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:(y.c||0)-(x.c||0));
+
+/* ---------- UI state ---------- */
+const ui={tab:'overview',month:mkOf(today()),f:{month:mkOf(today()),acc:'',cat:'',type:'',q:''},type:'expense',edit:null,prefill:null};
+
+/* ---------- components ---------- */
+function monthBar(){return `<div class="mbar"><button class="ib" data-a="mprev" title="Luna anterioară">‹</button><div class="ml">${mkLabel(ui.month)}</div><button class="ib" data-a="mnext" title="Luna următoare">›</button>${ui.month!==mkOf(today())?'<button class="btn sec sm" data-a="mnow">Luna curentă</button>':''}</div>`}
+function hbars(items,empty){
+  if(!items.length)return `<div class="empty">${empty}</div>`;
+  const max=Math.max(...items.map(i=>i.v)),tot=items.reduce((s,i)=>s+i.v,0);
+  return items.map(i=>`<div class="hb"><div class="hb-l" title="${esc(i.l)}">${esc(i.l)}</div><div class="hb-t"><div class="hb-f" style="width:${(i.v/max*100).toFixed(1)}%${i.c?';background:'+i.c:''}"></div></div><div class="hb-v">${fmt(i.v)}<span>${Math.round(i.v/tot*100)}%</span></div></div>`).join('');
+}
+function txRow(t,actions=true){
+  let title,sub,cls,sign;
+  if(t.type==='transfer'){title='Transfer';sub=esc(accName(t.account))+' → '+esc(accName(t.toAccount))+(t.toAmount!=null&&accCur(t.toAccount)!==accCur(t.account)?' ('+fmtC(t.toAmount,accCur(t.toAccount))+')':'');cls='t';sign=''}
+  else{title=esc(catName(t.category));sub=esc(accName(t.account));cls=t.type==='expense'?'e':'i';sign=t.type==='expense'?'−':'+'}
+  if(t.note)sub+=' · '+esc(t.note);
+  return `<div class="tx" data-a="edit" data-id="${t.id}"><div class="tx-d">${dShort(t.date)}</div><div style="min-width:0"><div class="tx-t">${title}</div><div class="tx-s">${sub}</div></div><div class="tx-a ${cls}">${sign}${fmtC(t.amount,accCur(t.account))}</div><div class="tx-x">${actions?`<button data-a="edit" data-id="${t.id}" title="Editează">✎</button><button data-a="del" data-id="${t.id}" title="Șterge">×</button>`:''}</div></div>`;
+}
+function trendSvg(){
+  const months=[];for(let i=11;i>=0;i--)months.push(shiftMk(ui.month,-i));
+  const data=months.map(mk=>{const s=monthStats(mk);return{mk,e:s.exp,i:s.inc}});
+  const max=Math.max(1,...data.map(d=>Math.max(d.e,d.i)));
+  const W=760,H=230,L=46,B=26,T=10,cw=(W-L-6)/12,bw=Math.min(16,cw/3.2);
+  const y=v=>T+(H-T-B)*(1-v/max);
+  let g='';for(let k=0;k<=3;k++){const v=max*k/3,yy=y(v);g+=`<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="#ececf0"/><text x="${L-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="#a1a1a6">${fmtShort(v)}</text>`}
+  let bars='';data.forEach((d,ix)=>{const cx=L+cw*ix+cw/2,[yy,mm]=d.mk.split('-').map(Number);const cur=d.mk===ui.month;
+    bars+=`<g><title>${mkLabel(d.mk)}\nCheltuieli: ${fmt(d.e)}\nVenituri: ${fmt(d.i)}</title><rect x="${cx-bw-1}" y="${y(d.e)}" width="${bw}" height="${H-B-y(d.e)}" rx="3" fill="#0a66ff" opacity="${cur?1:.75}"/><rect x="${cx+1}" y="${y(d.i)}" width="${bw}" height="${H-B-y(d.i)}" rx="3" fill="#9fd5b9" opacity="${cur?1:.85}"/><text x="${cx}" y="${H-8}" text-anchor="middle" font-size="11" fill="${cur?'#1d1d1f':'#a1a1a6'}" font-weight="${cur?600:400}">${MONTHS[mm-1]}${mm===1?' '+String(yy).slice(2):''}</text></g>`});
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Cheltuieli și venituri pe ultimele 12 luni">${g}${bars}</svg><div class="legend"><span><i style="background:#0a66ff"></i>Cheltuieli</span><span><i style="background:#9fd5b9"></i>Venituri</span></div>`;
+}
+
+/* ---------- views ---------- */
+function vOverview(){
+  const s=monthStats(ui.month),b=balances();
+  const deb=S.accounts.filter(a=>a.type==='debit'&&!a.archived).reduce((x,a)=>x+toBase(b[a.id],a.currency),0);
+  const debt=S.accounts.filter(a=>a.type==='credit'&&!a.archived).reduce((x,a)=>x+toBase(Math.max(0,-b[a.id]),a.currency),0);
+  const prev=monthStats(shiftMk(ui.month,-1));
+  const diff=prev.exp?Math.round((s.exp-prev.exp)/prev.exp*100):null;
+  const cats=Object.entries(s.byCat).map(([id,v])=>({l:catName(id),v})).sort((a,b)=>b.v-a.v);
+  const accs=Object.entries(s.byAcc).map(([id,v])=>({l:accName(id),v,c:(acc(id)||{}).color})).sort((a,b)=>b.v-a.v);
+  const recent=sortTx(S.tx.filter(t=>mkOf(t.date)===ui.month)).slice(0,8);
+  const days=Math.round((Date.now()-new Date(S.lastBackup||0).getTime())/864e5);
+  const banner=S.tx.length&&(!S.lastBackup||days>14)?`<div class="banner"><span>${S.lastBackup?`Ultimul backup acum ${days} zile.`:'Nu ai făcut încă niciun backup.'} Datele stau doar în acest browser, salvează un export în folderul raw/.</span><button class="btn sm" data-a="export">Export backup</button></div>`:'';
+  const net=s.inc-s.exp;
+  const sst=sStats(),savTot=sv().items.reduce((x,i)=>x+toBase(sst[i.id].v,i.currency),0);
+  const last=S.last||{};
+  const qSel=last.account&&acc(last.account)&&!acc(last.account).archived?last.account:(activeAcc()[0]||{}).id;
+  const td=today(),todayTx=S.tx.filter(t=>t.type==='expense'&&t.date===td),todaySum=todayTx.reduce((x,t)=>x+toBase(t.amount,accCur(t.account),t.fx),0);
+  const ic={
+    cal:'<path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+    coin:'<ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/><path d="M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
+    tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>',
+    card:'<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+    note:'<path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>'};
+  const svg=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>`;
+  const qf=(k,label,input,cls)=>`<div class="qf ${cls||''}">${svg(k)}<label>${label}</label><div class="in">${input}</div></div>`;
+  const quick=`<div class="card qa"><h3 class="qh"><span class="plus">+</span>Adaugă o cheltuială</h3>
+    <form id="qaForm" autocomplete="off">
+      ${qf('cal','Data',`<input id="qDate" type="date" value="${ui.qDate||td}">`)}
+      ${qf('coin','Suma (<span id="qCur">'+accCur(qSel)+'</span>)','<input id="qAmt" inputmode="decimal" placeholder="0,00">','big')}
+      ${qf('tag','Categoria',`<select id="qCat">${catOptions('expense',last.category)}</select>`)}
+      ${qf('card','Plătit cu',`<select id="qAcc">${accOptions(qSel)}</select>`)}
+      ${qf('note','Ce ai plătit? <span class="muted" style="font-weight:400">(opțional)</span>','<input id="qNote" placeholder="ex. Supermarket">')}
+      <button class="btn go" type="submit">Salvează cheltuiala</button>
+    </form>
+    <div class="qsum"><span>Azi: ${todayTx.length} ${todayTx.length===1?'cheltuială':'cheltuieli'}</span><b>${fmt(todaySum)}</b></div></div>`;
+  return banner+`<div class="ovgrid">${quick}<div>`+monthBar()+loanReminders()+`
+  <div class="kpis">
+    <div class="kpi"><div class="k">Cheltuieli</div><div class="v">${fmt(s.exp)}</div><div class="s">${diff===null?'&nbsp;':(diff>0?'+':'')+diff+'% față de luna trecută'}</div></div>
+    <div class="kpi"><div class="k">Venituri</div><div class="v" style="color:var(--pos)">${fmt(s.inc)}</div><div class="s">${s.n} tranzacții în lună</div></div>
+    <div class="kpi"><div class="k">Rămas în lună</div><div class="v" style="color:${net<0?'var(--neg)':'var(--ink)'}">${fmt(net)}</div><div class="s">venituri minus cheltuieli</div></div>
+    <div class="kpi"><div class="k">Sold carduri debit</div><div class="v">${fmt(deb)}</div><div class="s">acum, toate cele de debit</div></div>
+    <div class="kpi"><div class="k">Datorie carduri credit</div><div class="v" style="color:${debt>0?'var(--neg)':'var(--ink)'}">${fmt(debt)}</div><div class="s">acum, de rambursat</div></div>
+    <div class="kpi"><div class="k">Economii și investiții</div><div class="v">${fmt(savTot)}</div><div class="s">${s.sav?(s.sav>0?'+':'')+fmt(s.sav)+' net în lună':'valoare actuală'}</div></div>
+  </div>
+  <div class="card"><h3>Cheltuieli pe categorii</h3>${hbars(cats,'Nicio cheltuială în luna aceasta.')}</div>
+  </div></div>
+  <div class="card"><h3>Cheltuieli pe card</h3>${hbars(accs,'Nicio cheltuială în luna aceasta.')}<p class="note" style="margin:14px 0 0">Transferurile între carduri și plățile cardurilor de credit nu intră la cheltuieli.</p></div>
+  <div class="card"><h3>Ultimele 12 luni</h3>${trendSvg()}</div>
+  <div class="card"><h3>Tranzacțiile lunii <small>${recent.length?'ultimele '+recent.length:''}</small></h3>${recent.length?recent.map(t=>txRow(t)).join(''):'<div class="empty">Nicio tranzacție încă. Adaugă prima din tab-ul Tranzacții.</div>'}
+    <div style="margin-top:12px"><button class="btn sec sm" data-a="goTx">+ Adaugă tranzacție</button></div></div>`;
+}
+
+function accOptions(sel,includeId){return S.accounts.filter(a=>!a.archived||a.id===includeId).map(a=>`<option value="${a.id}"${a.id===sel?' selected':''}>${esc(a.name)} (${a.type==='credit'?'credit':'debit'}${a.currency&&a.currency!=='RON'?', '+a.currency:''})</option>`).join('')}
+function catOptions(kind,sel){return S.categories.filter(c=>c.kind===kind&&(!c.archived||c.id===sel)).map(c=>`<option value="${c.id}"${c.id===sel?' selected':''}>${esc(c.name)}</option>`).join('')}
+
+function vTx(){
+  const e=ui.edit?S.tx.find(t=>t.id===ui.edit):null;
+  const p=e||ui.prefill||{};
+  if(e)ui.type=e.type;else if(p.type)ui.type=p.type;
+  const t=ui.type,act=activeAcc();
+  const fromSel=p.account||(act[0]||{}).id,toSel=p.toAccount||(act.find(a=>a.id!==fromSel)||{}).id;
+  const form=`<div class="card"><h3>${e?'Editează tranzacția':'Tranzacție nouă'}</h3>
+    <div class="seg" id="seg"><button data-t="expense" class="${t==='expense'?'on':''}">Cheltuială</button><button data-t="income" class="${t==='income'?'on':''}">Venit</button><button data-t="transfer" class="${t==='transfer'?'on':''}">Transfer între carduri</button></div>
+    <form id="txForm" autocomplete="off"><div class="fg">
+      <div class="f amt"><label>Sumă (<span id="fCur">${accCur(fromSel)}</span>)</label><input id="fAmt" inputmode="decimal" placeholder="0,00" value="${p.amount!=null?String(p.amount).replace('.',','):''}"></div>
+      <div class="f"><label>Data</label><input id="fDate" type="date" value="${p.date||today()}"></div>
+      <div class="f"><label id="lAcc">${t==='income'?'Pe cardul':'Din cardul'}</label><select id="fAcc">${accOptions(fromSel,e&&e.account)}</select></div>
+      <div class="f ${t==='transfer'?'':'hide'}" id="wTo"><label>Către cardul</label><select id="fTo">${accOptions(toSel,e&&e.toAccount)}</select></div>
+      <div class="f hide" id="wToAmt"><label>Suma primită (<span id="fToCur"></span>)</label><input id="fToAmt" inputmode="decimal" data-auto="${p.toAmount!=null?'0':'1'}" value="${p.toAmount!=null?String(p.toAmount).replace('.',','):''}"></div>
+      <div class="f ${t==='transfer'?'hide':''}" id="wCat"><label>Categorie</label><select id="fCat">${catOptions(t==='income'?'income':'expense',p.category)}</select></div>
+      <div class="f"><label>Notă (opțional)</label><input id="fNote" placeholder="ex. Kaufland, rata, plata card" value="${esc(p.note||'')}"></div>
+      <div class="f"><div class="btns"><button class="btn acc" type="submit">${e?'Salvează':'Adaugă'}</button>${e||ui.prefill?'<button class="btn sec" type="button" data-a="cancelEdit">Renunță</button>':''}${e?`<button class="btn danger" type="button" data-a="del" data-id="${e.id}">Șterge</button>`:''}</div></div>
+    </div></form>
+    <p class="note" style="margin:12px 0 0">Plata unui card de credit dintr-un card de debit se trece ca <b>Transfer</b>: scade soldul de debit și reduce datoria, fără să apară la cheltuieli.</p></div>`;
+  ui.prefill=null;
+
+  const f=ui.f;
+  const months=[...new Set([mkOf(today()),ui.month,...S.tx.map(x=>mkOf(x.date))])].sort().reverse();
+  let list=S.tx.filter(x=>(!f.month||mkOf(x.date)===f.month)&&(!f.acc||x.account===f.acc||x.toAccount===f.acc)&&(!f.cat||x.category===f.cat)&&(!f.type||x.type===f.type));
+  if(f.q){const q=f.q.toLowerCase();list=list.filter(x=>(x.note||'').toLowerCase().includes(q)||catName(x.category).toLowerCase().includes(q)||accName(x.account).toLowerCase().includes(q)||String(x.amount).includes(q))}
+  list=sortTx(list);
+  const tb=x=>toBase(x.amount,accCur(x.account),x.fx);
+  const se=list.filter(x=>x.type==='expense').reduce((s,x)=>s+tb(x),0),si=list.filter(x=>x.type==='income').reduce((s,x)=>s+tb(x),0),st=list.filter(x=>x.type==='transfer').reduce((s,x)=>s+tb(x),0);
+  const filt=`<div class="card"><h3>Istoric</h3>
+    <div class="filters">
+      <select class="inp" data-f="month"><option value="">Toate lunile</option>${months.map(m=>`<option value="${m}"${m===f.month?' selected':''}>${mkLabel(m)}</option>`).join('')}</select>
+      <select class="inp" data-f="acc"><option value="">Toate cardurile</option>${S.accounts.map(a=>`<option value="${a.id}"${a.id===f.acc?' selected':''}>${esc(a.name)}</option>`).join('')}</select>
+      <select class="inp" data-f="cat"><option value="">Toate categoriile</option>${S.categories.map(c=>`<option value="${c.id}"${c.id===f.cat?' selected':''}>${esc(c.name)}</option>`).join('')}</select>
+      <select class="inp" data-f="type"><option value="">Toate tipurile</option><option value="expense"${f.type==='expense'?' selected':''}>Cheltuieli</option><option value="income"${f.type==='income'?' selected':''}>Venituri</option><option value="transfer"${f.type==='transfer'?' selected':''}>Transferuri</option></select>
+      <input class="inp" data-f="q" placeholder="Caută în note, categorii, sume" value="${esc(f.q)}">
+    </div>
+    <div class="sumline"><span>${list.length} tranzacții</span><span>Cheltuieli <b>${fmt(se)}</b></span><span>Venituri <b>${fmt(si)}</b></span><span>Transferuri <b>${fmt(st)}</b></span><span style="margin-left:auto"><button class="btn sec sm" data-a="csv">Export CSV</button></span></div>
+    <div>${list.length?list.map(x=>txRow(x)).join(''):'<div class="empty">Nicio tranzacție pentru filtrele alese.</div>'}</div></div>`;
+  return form+filt;
+}
+
+function vCards(){
+  const b=balances(),s=monthStats(ui.month);
+  const tiles=S.accounts.filter(a=>!a.archived).map(a=>{
+    const bal=b[a.id],inn=s.accIn[a.id]||0,out=s.accOut[a.id]||0,fm=v=>fmtC(v,a.currency);
+    if(a.type==='credit'){
+      const debt=Math.max(0,-bal),lim=num(a.limit),avail=lim+bal,u=lim?Math.min(100,debt/lim*100):0;
+      return `<div class="cc" style="--c:${a.color}"><div class="tp">Card de credit · ${a.currency||'RON'}</div><div class="nm">${esc(a.name)}</div>
+        <div class="bal" style="color:${debt>0?'var(--neg)':'var(--ink)'}">${fm(debt)}</div><div class="bl">datorie curentă${bal>0?' · credit în plus '+fm(bal):''}</div>
+        <div class="ub"><div style="width:${u.toFixed(1)}%;background:${u>80?'var(--neg)':u>50?'var(--warn)':a.color}"></div></div>
+        <div class="meta"><div>Disponibil<b>${fm(avail)}</b></div><div>Limită<b>${fm(lim)}</b></div><div>Cheltuit în ${MONTHS[+ui.month.slice(5)-1]}<b>${fm(out)}</b></div><div>Rambursat în ${MONTHS[+ui.month.slice(5)-1]}<b>${fm(inn)}</b></div></div>
+        <div class="act"><button class="btn sec sm" data-a="pay" data-id="${a.id}">Plătește cardul</button></div></div>`;
+    }
+    return `<div class="cc" style="--c:${a.color}"><div class="tp">Card de debit · ${a.currency||'RON'}</div><div class="nm">${esc(a.name)}</div>
+      <div class="bal" style="color:${bal<0?'var(--neg)':'var(--ink)'}">${fm(bal)}</div><div class="bl">sold curent</div>
+      <div class="meta"><div>Intrări în ${MONTHS[+ui.month.slice(5)-1]}<b>${fm(inn)}</b></div><div>Ieșiri în ${MONTHS[+ui.month.slice(5)-1]}<b>${fm(out)}</b></div></div></div>`;
+  }).join('');
+  return monthBar()+`<div class="cards">${tiles||'<div class="empty">Niciun card activ. Adaugă din Setări.</div>'}</div>
+    <p class="note" style="margin-top:18px">Soldurile sunt calculate din soldul de start (Setări) plus toate tranzacțiile. Intrările și ieșirile lunare includ și transferurile.</p>`+vLoans();
+}
+
+function sItemOptions(sel){return sv().groups.map(g=>{const its=sv().items.filter(i=>i.group===g.id&&(!i.archived||i.id===sel));return its.length?`<optgroup label="${esc(g.name)}">${its.map(i=>`<option value="${i.id}"${i.id===sel?' selected':''}>${esc(i.name)}</option>`).join('')}</optgroup>`:''}).join('')}
+function vSavings(){
+  const st=sStats(),G=sv().groups,I=sv().items.filter(i=>!i.archived||st[i.id].v);
+  const tot=I.reduce((x,i)=>x+toBase(st[i.id].v,i.currency),0),con=I.reduce((x,i)=>x+toBase(st[i.id].c,i.currency),0),gain=tot-con;
+  const ms=monthStats(ui.month);
+  const e=ui.sEdit?sv().entries.find(x=>x.id===ui.sEdit):null,p=e||ui.sPre||{};
+  const t=e?e.type:(p.type||ui.sType||'deposit');const selItem=p.item||(sv().items.find(i=>!i.archived)||{}).id;ui.sType=t;ui.sPre=null;
+  const sgn=(v,c)=>`<span style="color:${v<0?'var(--neg)':v>0?'var(--pos)':'inherit'}">${v>0?'+':''}${fmtC(v,c)}</span>`;
+  const kp=`<div class="kpis k4">
+    <div class="kpi"><div class="k">Total economii și investiții</div><div class="v">${fmt(tot)}</div><div class="s">valoarea de acum</div></div>
+    <div class="kpi"><div class="k">Depus net</div><div class="v">${fmt(con)}</div><div class="s">depuneri minus retrageri</div></div>
+    <div class="kpi"><div class="k">Câștig / pierdere</div><div class="v">${sgn(gain)}</div><div class="s">${con?(gain>=0?'+':'')+(gain/con*100).toFixed(1).replace('.',',')+'% față de depus':'dobânzi, randament'}</div></div>
+    <div class="kpi"><div class="k">Pus deoparte în ${MONTHS_L[+ui.month.slice(5)-1]}</div><div class="v">${sgn(ms.sav)}</div><div class="s">depuneri minus retrageri</div></div></div>`;
+  const form=`<div class="card"><h3>${e?'Editează înregistrarea':'Mișcare nouă'}</h3>
+    <div class="seg" id="sseg">${['deposit','withdraw','value'].map(k=>`<button data-st="${k}" class="${t===k?'on':''}">${SL[k]}</button>`).join('')}</div>
+    <form id="sForm" autocomplete="off"><div class="fg">
+      <div class="f span2"><label>Unde</label><select id="sItem">${sItemOptions(selItem)}</select></div>
+      <div class="f amt"><label id="sAmtL">${t==='value'?'Valoarea de azi':'Sumă'} (<span id="sCur">${itemCur(selItem)}</span>)</label><input id="sAmt" inputmode="decimal" placeholder="0,00" value="${p.amount!=null?String(p.amount).replace('.',','):''}"></div>
+      <div class="f"><label>Data</label><input id="sDate" type="date" value="${p.date||today()}"></div>
+      <div class="f ${t==='value'?'hide':''}" id="sCardW"><label id="sCardL">${t==='withdraw'?'În cardul':'Din cardul'} (opțional)</label><select id="sCard"><option value="">Fără card</option>${accOptions(p.card||'',e&&e.card)}</select></div>
+      <div class="f hide" id="sCAW"><label>Suma în moneda cardului (<span id="sCCur"></span>)</label><input id="sCA" inputmode="decimal" data-auto="${p.cardAmount!=null?'0':'1'}" value="${p.cardAmount!=null?String(p.cardAmount).replace('.',','):''}"></div>
+      <div class="f"><label>Notă (opțional)</label><input id="sNote" value="${esc(p.note||'')}"></div>
+      <div class="f"><div class="btns"><button class="btn acc" type="submit">${e?'Salvează':'Adaugă'}</button>${e?`<button class="btn sec" type="button" data-a="scancel">Renunță</button><button class="btn danger" type="button" data-a="sdel" data-id="${e.id}">Șterge</button>`:''}</div></div>
+    </div></form>
+    <p class="note" style="margin:12px 0 0"><b>Depunere</b>: bani puși deoparte. Dacă alegi cardul, scade din soldul lui, fără să apară la cheltuieli. <b>Actualizare valoare</b>: cât valorează azi contul, depozitul sau investiția (cu dobânda sau evoluția bursei). Pentru un cont pe care îl ai deja, începe cu o actualizare de valoare: devine soldul de pornire.</p></div>`;
+  const dist=G.map(g=>({l:g.name,v:I.filter(i=>i.group===g.id).reduce((x,i)=>x+toBase(st[i.id].v,i.currency),0)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+  const groups=G.map(g=>{const its=I.filter(i=>i.group===g.id),gv=its.reduce((x,i)=>x+toBase(st[i.id].v,i.currency),0);
+    return `<div class="card"><div class="sgt"><h3>${esc(g.name)}</h3><div class="sgv">${fmt(gv)}<span>${tot?Math.round(gv/tot*100):0}% din total</span></div></div>
+    ${its.length?its.map(i=>{const x=st[i.id],gn=x.v-x.c,pc=x.c?gn/x.c*100:0;
+      return `<div class="si"><div style="min-width:0"><div class="tx-t">${esc(i.name)}</div><div class="tx-s">${x.n?`depus net ${fmtC(x.c,i.currency)} · ${sgn(gn,i.currency)}${x.c?` (${pc>=0?'+':''}${pc.toFixed(1).replace('.',',')}%)`:''}`:'nicio înregistrare încă'}</div></div><div class="si-v">${fmtC(x.v,i.currency)}</div>
+      <div class="btns"><button class="btn sec sm" data-a="sdep" data-id="${i.id}">+ Depune</button><button class="btn sec sm" data-a="swd" data-id="${i.id}">− Retrage</button><button class="btn sec sm" data-a="sval" data-id="${i.id}">Actualizează valoarea</button></div></div>`}).join(''):'<div class="empty">Nicio subcategorie. Adaug-o din Setări.</div>'}</div>`}).join('');
+  const hist=sv().entries.slice().sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:(y.c||0)-(x.c||0)).slice(0,80);
+  const hrow=x=>`<div class="tx" data-a="sedit" data-id="${x.id}"><div class="tx-d">${dShort(x.date)}<br>${x.date.slice(0,4)}</div><div style="min-width:0"><div class="tx-t">${esc(sItemName(x.item))}</div><div class="tx-s">${SL[x.type]}${x.card?' · '+(x.type==='withdraw'?'în ':'din ')+esc(accName(x.card)):''}${x.note?' · '+esc(x.note):''}</div></div><div class="tx-a ${x.type==='deposit'?'i':x.type==='withdraw'?'e':'t'}">${x.type==='deposit'?'+':x.type==='withdraw'?'−':'= '}${fmtC(x.amount,itemCur(x.item))}</div><div class="tx-x"><button data-a="sdel" data-id="${x.id}" title="Șterge">×</button></div></div>`;
+  return kp+form+`<div class="card"><h3>Distribuție</h3>${hbars(dist,'Nicio valoare încă. Adaugă o depunere sau o actualizare de valoare.')}</div>
+    <div class="sgrid">${groups}</div>
+    <div class="card" style="margin-top:18px"><h3>Istoric economii <small>${hist.length?'ultimele '+hist.length:''}</small></h3>${hist.length?hist.map(hrow).join(''):'<div class="empty">Nicio înregistrare încă.</div>'}
+    <div style="margin-top:12px"><button class="btn sec sm" data-a="goSet">Gestionează categoriile</button></div></div>`;
+}
+
+function vBudgets(){
+  const s=monthStats(ui.month);
+  const cats=S.categories.filter(c=>c.kind==='expense'&&!c.archived);
+  const totB=cats.reduce((x,c)=>x+num(c.budget),0),totS=cats.filter(c=>num(c.budget)>0).reduce((x,c)=>x+(s.byCat[c.id]||0),0);
+  const rows=cats.slice().sort((a,b)=>(num(b.budget)>0)-(num(a.budget)>0)||(s.byCat[b.id]||0)-(s.byCat[a.id]||0)).map(c=>{
+    const sp=s.byCat[c.id]||0,bg=num(c.budget),p=bg?sp/bg*100:0;
+    const col=!bg?'#c7c7cc':p>100?'var(--neg)':p>85?'var(--warn)':'var(--acc)';
+    return `<div class="bud"><div>${esc(c.name)}</div>
+      <div class="bt"><div style="width:${bg?Math.min(100,p).toFixed(1):0}%;background:${col}"></div></div>
+      <div class="num">${fmt(sp)}<small>${bg?(p>100?'<span style="color:var(--neg)">depășit cu '+fmt(sp-bg)+'</span>':'rămas '+fmt(bg-sp)):'fără buget'}</small></div>
+      <div><input class="inp" data-budget="${c.id}" inputmode="decimal" placeholder="Buget lunar" value="${bg?String(bg).replace('.',','):''}"></div></div>`;
+  }).join('');
+  return monthBar()+`<div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+      <div class="kpi"><div class="k">Buget total lunar</div><div class="v">${fmt(totB)}</div><div class="s">suma bugetelor setate</div></div>
+      <div class="kpi"><div class="k">Cheltuit pe categorii cu buget</div><div class="v">${fmt(totS)}</div><div class="s">${totB?Math.round(totS/totB*100)+'% din buget':'&nbsp;'}</div></div>
+      <div class="kpi"><div class="k">Cheltuieli totale în lună</div><div class="v">${fmt(s.exp)}</div><div class="s">inclusiv categorii fără buget</div></div></div>
+    <div class="card"><h3>Bugete pe categorii <small>scrie suma în dreapta, se salvează automat</small></h3>${rows}</div>`;
+}
+
+function vSettings(){
+  const sgOpts=sel=>sv().groups.map(g=>`<option value="${g.id}"${g.id===sel?' selected':''}>${esc(g.name)}</option>`).join('');
+  const savSet=`<div class="card"><h3>Economii și investiții <small>categorii și subcategorii</small></h3>${sv().groups.map(g=>{const its=sv().items.filter(i=>i.group===g.id);
+    return `<div class="sg"><div class="sgh"><input class="inp" value="${esc(g.name)}" data-sg="${g.id}"><button class="btn sec sm" data-a="addSItem" data-id="${g.id}">+ Subcategorie</button>${its.length?'':`<button class="btn danger sm" data-a="delSG" data-id="${g.id}">Șterge</button>`}</div>
+    ${its.map(i=>`<div class="sir"${i.archived?' style="opacity:.5"':''}><input class="inp" value="${esc(i.name)}" data-si="${i.id}" data-k="name"><select class="inp" data-si="${i.id}" data-k="group">${sgOpts(i.group)}</select><select class="inp" data-si="${i.id}" data-k="cur">${CURS.map(c=>`<option${c===(i.currency||'RON')?' selected':''}>${c}</option>`).join('')}</select><button class="btn sec sm" data-a="archSI" data-id="${i.id}">${i.archived?'Reactivează':'Arhivează'}</button>${sv().entries.some(x=>x.item===i.id)?'':`<button class="btn danger sm" data-a="delSI" data-id="${i.id}">Șterge</button>`}</div>`).join('')}</div>`}).join('')}
+    <div style="margin-top:14px"><button class="btn sec sm" data-a="addSG">+ Categorie nouă</button></div>
+    <p class="note">Ex.: Conturi de economii → Cont economii ING · Depozite → Depozit Salt · Investiții → Investiție bursă. O subcategorie cu înregistrări se poate doar arhiva.</p></div>`;
+  const lf=(label,input)=>`<div class="f"><label>${label}</label>${input}</div>`;
+  const lin=(l,k)=>`<input class="inp" data-loan="${l.id}" data-k="${k}" inputmode="decimal" value="${num(l[k])?String(l[k]).replace('.',','):''}">`;
+  const loanSet=`<div class="card"><h3>Credite <small>ipotecar, nevoi personale etc.</small></h3>${(S.loans||[]).map(l=>{const has=S.tx.some(t=>t.loan===l.id);
+    return `<div class="lset"${l.archived?' style="opacity:.5"':''}>
+      ${lf('Nume',`<input class="inp" data-loan="${l.id}" data-k="name" value="${esc(l.name)}">`)}
+      ${lf('Monedă',`<select class="inp" data-loan="${l.id}" data-k="currency">${CURS.map(c=>`<option${c===l.currency?' selected':''}>${c}</option>`).join('')}</select>`)}
+      ${lf('Sold rămas de plată',lin(l,'balance'))}
+      ${lf('la data',`<input class="inp" type="date" data-loan="${l.id}" data-k="balanceDate" value="${l.balanceDate||today()}">`)}
+      ${lf('Dobândă anuală (%)',lin(l,'rate'))}
+      ${lf('Rata lunară',lin(l,'payment'))}
+      ${lf('Ziua plății',`<input class="inp" data-loan="${l.id}" data-k="payDay" inputmode="numeric" value="${num(l.payDay)||25}">`)}
+      ${lf('Plătesc din cardul',`<select class="inp" data-loan="${l.id}" data-k="account">${accOptions(l.account)}</select>`)}
+      ${lf('Valoare inițială (opțional)',lin(l,'original'))}
+      ${lf('Categorie la cheltuieli',`<select class="inp" data-loan="${l.id}" data-k="category">${catOptions('expense',l.category)}</select>`)}
+      <div class="btns" style="grid-column:1/-1"><button class="btn sec sm" data-a="archLoan" data-id="${l.id}">${l.archived?'Reactivează':'Arhivează'}</button>${has?'':`<button class="btn danger sm" data-a="delLoan" data-id="${l.id}">Șterge</button>`}</div></div>`}).join('')}
+    <div style="margin-top:10px"><button class="btn sec sm" data-a="addLoan">+ Credit nou</button></div>
+    <p class="note">Sold rămas: cât mai ai de plătit la data aleasă (din aplicația băncii sau din graficul de rambursare). Plățile de după această dată scad soldul cu partea de principal. Valoarea inițială e doar pentru bara de progres.</p></div>`;
+  const cc=ui.curChange,ccOld=cc?curOf(cc):'';
+  const ccPanel=cc?`<div class="card" style="background:#fffaf0;border-color:#f3e2b8"><h3>Schimbi moneda pentru „${esc(curName(cc))}” din ${ccOld} în ${cc.to}</h3>
+    <p class="note" style="margin-top:0">Are deja înregistrări. Ce reprezintă sumele introduse până acum?</p>
+    <div class="btns"><button class="btn" data-a="curRelabel">Erau deja în ${cc.to}: păstrează numerele</button><button class="btn sec" data-a="curConvert">Erau în ${ccOld}: convertește-le în ${cc.to}</button><button class="btn sec" data-a="curCancel">Renunță</button></div>
+    <p class="note">Exemplu: ${fmtC(1000,ccOld)} devine ${fmtC(1000,cc.to)} cu prima variantă, sau ${fmtC(conv(1000,ccOld,cc.to),cc.to)} cu a doua (cursul din Setări).</p></div>`:'';
+  const b=balances();
+  const accRows=S.accounts.map(a=>`<tr${a.archived?' style="opacity:.5"':''}>
+    <td><input type="color" value="${a.color}" data-acc="${a.id}" data-k="color"></td>
+    <td><input class="inp" value="${esc(a.name)}" data-acc="${a.id}" data-k="name"></td>
+    <td><select class="inp" data-acc="${a.id}" data-k="type"><option value="debit"${a.type==='debit'?' selected':''}>Debit</option><option value="credit"${a.type==='credit'?' selected':''}>Credit</option></select></td>
+    <td><select class="inp" data-acc="${a.id}" data-k="cur">${CURS.map(c=>`<option${c===(a.currency||'RON')?' selected':''}>${c}</option>`).join('')}</select></td>
+    <td><input class="inp" inputmode="decimal" style="text-align:right" value="${String(a.type==='credit'?-num(a.initial):num(a.initial)).replace('.',',')}" data-acc="${a.id}" data-k="initial" title="${a.type==='credit'?'Datoria pe card în momentul în care începi să folosești aplicația':'Soldul cardului în momentul în care începi să folosești aplicația'}"></td>
+    <td>${a.type==='credit'?`<input class="inp" inputmode="decimal" style="text-align:right" value="${String(num(a.limit)).replace('.',',')}" data-acc="${a.id}" data-k="limit">`:'<span class="muted">-</span>'}</td>
+    <td class="r">${fmtC(a.type==='credit'?Math.max(0,-b[a.id]):b[a.id],a.currency)}</td>
+    <td class="r"><button class="btn sec sm" data-a="archAcc" data-id="${a.id}">${a.archived?'Reactivează':'Arhivează'}</button> ${usedAcc(a.id)?'':`<button class="btn danger sm" data-a="delAcc" data-id="${a.id}">Șterge</button>`}</td></tr>`).join('');
+  const catRows=kind=>S.categories.filter(c=>c.kind===kind).map(c=>`<tr${c.archived?' style="opacity:.5"':''}>
+    <td><input class="inp" value="${esc(c.name)}" data-cat="${c.id}" data-k="name"></td>
+    ${kind==='expense'?`<td><input class="inp" inputmode="decimal" style="text-align:right" placeholder="fără" value="${num(c.budget)?String(c.budget).replace('.',','):''}" data-cat="${c.id}" data-k="budget"></td>`:''}
+    <td class="r"><button class="btn sec sm" data-a="archCat" data-id="${c.id}">${c.archived?'Reactivează':'Arhivează'}</button> ${usedCat(c.id)?'':`<button class="btn danger sm" data-a="delCat" data-id="${c.id}">Șterge</button>`}</td></tr>`).join('');
+  return ccPanel+`<div class="card"><h3>Carduri</h3>
+    <table class="tbl"><thead><tr><th></th><th>Nume</th><th>Tip</th><th>Monedă</th><th style="text-align:right">Sold / datorie la start</th><th style="text-align:right">Limită credit</th><th style="text-align:right">Acum</th><th></th></tr></thead><tbody>${accRows}</tbody></table>
+    <div style="margin-top:12px" class="btns"><button class="btn sec sm" data-a="addAcc">+ Card nou</button></div>
+    <p class="note">La debit pui soldul de azi. La credit pui datoria de azi (ca număr pozitiv), restul se calculează din tranzacții. Un card cu tranzacții nu se poate șterge, doar arhiva.</p></div>
+  ${savSet}
+  ${loanSet}
+  <div class="row2">
+    <div class="card"><h3>Categorii de cheltuieli</h3><table class="tbl"><thead><tr><th>Nume</th><th style="text-align:right">Buget lunar</th><th></th></tr></thead><tbody>${catRows('expense')}</tbody></table>
+      <div style="margin-top:12px"><button class="btn sec sm" data-a="addCat" data-kind="expense">+ Categorie</button></div></div>
+    <div><div class="card"><h3>Categorii de venituri</h3><table class="tbl"><tbody>${catRows('income')}</tbody></table>
+      <div style="margin-top:12px"><button class="btn sec sm" data-a="addCat" data-kind="income">+ Categorie</button></div></div>
+    <div class="card"><h3>Monede și curs valutar</h3>
+      <div class="fg" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+        <div class="f"><label>Moneda totalurilor</label><select class="inp" id="cur">${CURS.map(c=>`<option${c===S.currency?' selected':''}>${c}</option>`).join('')}</select></div>
+        <div class="f"><label>1 EUR = … RON</label><input class="inp" data-rate="EUR" inputmode="decimal" value="${String(rateRON('EUR')).replace('.',',')}"></div>
+        <div class="f"><label>1 USD = … RON</label><input class="inp" data-rate="USD" inputmode="decimal" value="${String(rateRON('USD')).replace('.',',')}"></div>
+      </div>
+      <div class="btns" style="margin-top:12px;align-items:center"><button class="btn sec sm" data-a="rates">Ia cursul de azi (BCE)</button><span class="note">${S.ratesDate?'Curs din '+S.ratesDate:'Curs introdus manual'}</span></div>
+      <p class="note">Fiecare card și fiecare subcategorie de economii are moneda ei (implicit RON), aleasă mai sus în Setări. Totalurile se afișează în moneda aleasă aici. Cheltuielile și veniturile se convertesc la cursul din ziua în care le introduci; soldurile și economiile, la cursul curent.</p></div>
+    <div class="card"><h3>Date și backup</h3>
+      <p class="note" style="margin-top:0">Datele stau în browserul în care deschizi fișierul (Chrome sau Edge), pe calculatorul tău. Nimic nu pleacă pe internet. Fă periodic un export JSON și pune-l în folderul <b>raw/</b> de lângă aplicație.${S.lastBackup?' Ultimul backup: '+S.lastBackup+'.':''}</p>
+      <div class="btns"><button class="btn" data-a="export">Export backup JSON</button><button class="btn sec" data-a="import">Import backup</button><button class="btn sec" data-a="csv">Export CSV</button><button class="btn danger" data-a="reset">Șterge tot</button></div></div></div>
+  </div>`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));
+  const v={overview:vOverview,tx:vTx,cards:vCards,savings:vSavings,budgets:vBudgets,settings:vSettings}[ui.tab];
+  $('#main').innerHTML=v();
+  if(ui.tab==='tx'){syncTx();const a=$('#fAmt');if(a&&!ui.noFocus)a.focus();ui.noFocus=false}
+  if(ui.tab==='savings')syncSav();
+  if(ui.tab==='overview'&&(ui.qaFocus||!render.done)){const a=$('#qAmt');if(a)a.focus({preventScroll:true});ui.qaFocus=false}
+  document.querySelectorAll('.tbl').forEach(tb=>{const h=tb.tHead?[...tb.tHead.rows[0].cells].map(c=>c.textContent):[];tb.querySelectorAll('tbody tr').forEach(tr=>[...tr.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+  render.done=true;
+}
+
+function setType(t){
+  ui.type=t;
+  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  $('#wTo').classList.toggle('hide',t!=='transfer');$('#wCat').classList.toggle('hide',t==='transfer');
+  $('#lAcc').textContent=t==='income'?'Pe cardul':'Din cardul';syncTx();
+  if(t!=='transfer')$('#fCat').innerHTML=catOptions(t==='income'?'income':'expense');
+  if(t==='transfer'&&$('#fTo').value===$('#fAcc').value){const o=[...$('#fTo').options].find(o=>o.value!==$('#fAcc').value);if(o)$('#fTo').value=o.value}
+}
+
+function submitTx(){
+  const amount=r2(num($('#fAmt').value)),date=$('#fDate').value,account=$('#fAcc').value,t=ui.type;
+  if(!(amount>0)){toast('Introdu o sumă mai mare ca zero');$('#fAmt').focus();return}
+  if(!date){toast('Alege data');return}
+  if(!account){toast('Alege cardul');return}
+  const rec={type:t,amount,date,account,note:$('#fNote').value.trim()};
+  rec.fx=rateRON(accCur(account));
+  if(t==='transfer'){rec.toAccount=$('#fTo').value;if(!rec.toAccount||rec.toAccount===account){toast('Alege două carduri diferite');return}
+    if(accCur(rec.toAccount)!==accCur(account)){const ta=r2(num($('#fToAmt').value));if(!(ta>0)){toast('Introdu suma primită');$('#fToAmt').focus();return}rec.toAmount=ta}}
+  else{rec.category=$('#fCat').value;if(!rec.category){toast('Alege categoria');return}}
+  if(ui.edit){const x=S.tx.find(z=>z.id===ui.edit);if(x.fx&&accCur(x.account)===accCur(account))rec.fx=x.fx;delete x.toAccount;delete x.toAmount;delete x.category;Object.assign(x,rec);if(x.loan){const l=loanOf(x.loan);if(l){x.loanAmount=conv(x.amount,accCur(x.account),l.currency);x.principal=r2(Math.max(0,x.loanAmount-num(x.interest)))}}ui.edit=null;toast('Tranzacție actualizată')}
+  else{S.tx.push(Object.assign({id:uid(),c:Date.now()},rec));toast('Adăugat: '+fmtC(amount,accCur(account)))}
+  save();
+  ui.f.month=mkOf(date);
+  ui.prefill={type:t,account,toAccount:rec.toAccount,category:rec.category,date};
+  render();
+}
+
+function download(name,content,type){
+  try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare){const f=new File([content],name,{type});if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(()=>{});return}}}catch(e){}
+const blob=new Blob([content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function exportJSON(){S.lastBackup=today();save();download('buget-backup-'+today()+'.json',JSON.stringify(S,null,1),'application/json');toast('Backup descărcat, mută-l în raw/');render()}
+function exportCSV(){
+  const rows=[['Data','Tip','Suma','Moneda','Card','Catre card','Categorie','Nota']];
+  const tn={expense:'Cheltuiala',income:'Venit',transfer:'Transfer'};
+  sortTx(S.tx).forEach(t=>rows.push([t.date,tn[t.type],String(t.amount).replace('.',','),accCur(t.account),accName(t.account),t.toAccount?accName(t.toAccount):'',t.category?catName(t.category):'',t.note||'']));
+  sv().entries.slice().sort((x,y)=>x.date<y.date?1:-1).forEach(e=>{const it=sItem(e.item)||{};rows.push([e.date,'Economii: '+SL[e.type],String(e.amount).replace('.',','),itemCur(e.item),e.card?accName(e.card):'','',((sGroup(it.group)||{}).name||'')+' / '+sItemName(e.item),e.note||''])});
+  const csv='﻿' +rows.map(r=>r.map(v=>/[;"\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v).join(';')).join('\r\n');
+  download('tranzactii-'+today()+'.csv',csv,'text/csv;charset=utf-8');toast('CSV descărcat');
+}
+
+/* ---------- events ---------- */
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;ui.tab=b.dataset.tab;if(ui.tab!=='tx')ui.edit=null;if(ui.tab!=='savings')ui.sEdit=null;render();window.scrollTo(0,0)});
+document.addEventListener('submit',e=>{if(e.target.id==='txForm'){e.preventDefault();submitTx()}if(e.target.id==='qaForm'){e.preventDefault();submitQuick()}if(e.target.id==='sForm'){e.preventDefault();submitSav()}if(e.target.id==='lpForm'){e.preventDefault();submitLoanPay(e.target.dataset.id)}});
+function submitLoanPay(id){const l=loanOf(id);if(!l)return;
+  const amount=r2(num($('#lpAmt').value)),date=$('#lpDate').value,account=$('#lpAcc').value,k=ui.loanPayKind,it=$('#lpInt');
+  if(!(amount>0)){toast('Introdu suma');$('#lpAmt').focus();return}
+  if(!date||!account){toast('Completează data și cardul');return}
+  loanPay(l,{amount,date,account,kind:k,interest:it?r2(num(it.value)):0,note:$('#lpNote').value.trim()});
+  ui.loanPay=null;render();toast((k==='extra'?'Rambursare':'Rată')+' înregistrată: '+fmtC(amount,accCur(account)));
+}
+function setSType(t){ui.sType=t;document.querySelectorAll('#sseg button').forEach(b=>b.classList.toggle('on',b.dataset.st===t));
+  $('#sCardW').classList.toggle('hide',t==='value');$('#sCardL').textContent=(t==='withdraw'?'În cardul':'Din cardul')+' (opțional)';
+  $('#sAmtL').innerHTML=(t==='value'?'Valoarea de azi':'Sumă')+' (<span id="sCur"></span>)';syncSav()}
+function submitSav(){
+  const raw=$('#sAmt').value.trim(),amount=r2(num(raw)),date=$('#sDate').value,item=$('#sItem').value,t=ui.sType;
+  if(!item){toast('Adaugă întâi o subcategorie în Setări');return}
+  if(raw===''||amount<0||(t!=='value'&&!(amount>0))){toast('Introdu suma');$('#sAmt').focus();return}
+  if(!date){toast('Alege data');return}
+  const rec={type:t,amount,date,item,card:t==='value'?'':$('#sCard').value,note:$('#sNote').value.trim(),fx:rateRON(itemCur(item)),cardAmount:undefined};
+  if(rec.card&&accCur(rec.card)!==itemCur(item)){const ca=r2(num($('#sCA').value));if(!(ca>0)){toast('Introdu suma în moneda cardului');$('#sCA').focus();return}rec.cardAmount=ca}
+  if(ui.sEdit){Object.assign(sv().entries.find(z=>z.id===ui.sEdit),rec);ui.sEdit=null;toast('Actualizat')}
+  else{sv().entries.push(Object.assign({id:uid(),c:Date.now()},rec));toast(SL[t]+': '+fmtC(amount,itemCur(item))+' · '+sItemName(item))}
+  save();render();
+}
+document.addEventListener('change',e=>{if(e.target.id==='qDate')ui.qDate=e.target.value});
+document.addEventListener('input',e=>{const id=e.target.id;
+  if(id==='fToAmt'||id==='sCA')e.target.dataset.auto='0';
+  if(id==='fAmt')syncTx();if(id==='sAmt')syncSav()});
+function syncTx(){const fa=$('#fAcc');if(!fa||!$('#wToAmt'))return;const fc=accCur(fa.value);$('#fCur').textContent=fc;
+  const to=$('#fTo').value,tc=accCur(to),show=ui.type==='transfer'&&!!to&&tc!==fc;$('#wToAmt').classList.toggle('hide',!show);$('#fToCur').textContent=tc;
+  const ti=$('#fToAmt');if(show&&ti.dataset.auto==='1'){const a=num($('#fAmt').value);ti.value=a?String(conv(a,fc,tc)).replace('.',','):''}}
+function syncSav(){const si=$('#sItem');if(!si||!$('#sCAW'))return;const ic=itemCur(si.value);const sc=$('#sCur');if(sc)sc.textContent=ic;
+  const card=$('#sCard').value,cc=card?accCur(card):ic,show=ui.sType!=='value'&&!!card&&cc!==ic;$('#sCAW').classList.toggle('hide',!show);$('#sCCur').textContent=cc;
+  const ci=$('#sCA');if(show&&ci.dataset.auto==='1'){const a=num($('#sAmt').value);ci.value=a?String(conv(a,ic,cc)).replace('.',','):''}}
+async function fetchRates(){
+  try{const r=await fetch('https://api.frankfurter.dev/v1/latest?from=EUR&to=RON,USD');const j=await r.json();const ron=num(j.rates.RON),usd=num(j.rates.USD);
+    if(!(ron>0&&usd>0))throw 0;S.rates={EUR:r4(ron),USD:r4(ron/usd)};S.ratesDate=j.date;save();render();toast('Curs actualizat: 1 EUR = '+S.rates.EUR+' RON')}
+  catch(err){toast('Nu am putut lua cursul (fără internet?). Îl poți scrie manual.')}}
+function submitQuick(){
+  const amount=r2(num($('#qAmt').value)),date=$('#qDate').value,account=$('#qAcc').value,category=$('#qCat').value;
+  if(!(amount>0)){toast('Introdu suma');$('#qAmt').focus();return}
+  if(!date){toast('Alege data');return}
+  if(!category){toast('Alege categoria');return}
+  if(!account){toast('Alege cardul');return}
+  S.tx.push({id:uid(),c:Date.now(),type:'expense',amount,date,account,category,fx:rateRON(accCur(account)),note:$('#qNote').value.trim()});
+  S.last={account,category};save();
+  ui.qDate=date;ui.month=mkOf(date);ui.qaFocus=true;
+  render();toast('Salvat: '+fmtC(amount,accCur(account))+' · '+catName(category));
+}
+document.addEventListener('click',e=>{
+  const sb=e.target.closest('#seg button');if(sb){e.preventDefault();setType(sb.dataset.t);return}
+  const ssb=e.target.closest('#sseg button');if(ssb){e.preventDefault();setSType(ssb.dataset.st);return}
+  const el=e.target.closest('[data-a]');if(!el)return;
+  const a=el.dataset.a,id=el.dataset.id;
+  switch(a){
+    case 'mprev':ui.month=shiftMk(ui.month,-1);render();break;
+    case 'mnext':ui.month=shiftMk(ui.month,1);render();break;
+    case 'mnow':ui.month=mkOf(today());render();break;
+    case 'goTx':ui.tab='tx';ui.edit=null;render();break;
+    case 'edit':ui.tab='tx';ui.edit=id;render();window.scrollTo({top:0,behavior:'smooth'});break;
+    case 'cancelEdit':ui.edit=null;ui.prefill=null;render();break;
+    case 'del':{const t=S.tx.find(x=>x.id===id);if(t&&confirm('Ștergi tranzacția de '+fmt(t.amount)+' din '+t.date+'?')){S.tx=S.tx.filter(x=>x.id!==id);if(ui.edit===id)ui.edit=null;save();ui.noFocus=true;render();toast('Șters')}break}
+    case 'pay':{const deb=activeAcc().find(x=>x.type==='debit');const debt=Math.max(0,-balances()[id]);ui.tab='tx';ui.edit=null;ui.prefill={type:'transfer',account:deb?deb.id:'',toAccount:id,amount:debt?conv(debt,accCur(id),deb?accCur(deb.id):accCur(id)):null,note:'Plată card '+accName(id)};render();break}
+    case 'csv':exportCSV();break;
+    case 'rates':fetchRates();break;
+    case 'curRelabel':applyCurChange('relabel');break;
+    case 'curConvert':applyCurChange('convert');break;
+    case 'curCancel':ui.curChange=null;render();break;
+    case 'loanPay':case 'loanExtra':ui.tab='cards';ui.loanPay=id;ui.loanPayKind=a==='loanExtra'?'extra':'rata';render();setTimeout(()=>{const i=$('#lpAmt');if(i){i.scrollIntoView({block:'center'});i.focus({preventScroll:true})}},50);break;
+    case 'loanCancel':ui.loanPay=null;render();break;
+    case 'loanQuickPay':{const l=loanOf(id);if(!l)break;const st=loanStats(l),a0=l.account&&acc(l.account)&&!acc(l.account).archived?l.account:(activeAcc()[0]||{}).id;
+      if(!a0){toast('Alege cardul de plată în Setări');break}
+      loanPay(l,{amount:conv(num(l.payment),l.currency,accCur(a0)),date:st.due,account:a0,kind:'rata'});render();toast('Rata din '+dShort(st.due)+' înregistrată (o poți edita din Tranzacții)');break}
+    case 'addLoan':{const c=S.categories.find(x=>x.kind==='expense'&&!x.archived)||{};S.loans=S.loans||[];S.loans.push({id:uid(),name:'Credit nou',currency:'RON',balance:0,balanceDate:today(),rate:0,payment:0,payDay:25,account:(activeAcc()[0]||{}).id||'',category:c.id||'',original:0,archived:false});save();render();break}
+    case 'archLoan':{const l=loanOf(id);l.archived=!l.archived;save();render();break}
+    case 'delLoan':if(!S.tx.some(t=>t.loan===id)&&confirm('Ștergi creditul '+(loanOf(id)||{}).name+'?')){S.loans=S.loans.filter(l=>l.id!==id);save();render()}break;
+    case 'goSet':ui.tab='settings';render();window.scrollTo(0,0);break;
+    case 'sedit':ui.tab='savings';ui.sEdit=id;render();window.scrollTo({top:0,behavior:'smooth'});break;
+    case 'scancel':ui.sEdit=null;render();break;
+    case 'sdel':{const x=sv().entries.find(z=>z.id===id);if(x&&confirm('Ștergi înregistrarea de '+fmt(x.amount)+' ('+sItemName(x.item)+')?')){sv().entries=sv().entries.filter(z=>z.id!==id);if(ui.sEdit===id)ui.sEdit=null;save();render();toast('Șters')}break}
+    case 'sdep':case 'swd':case 'sval':ui.tab='savings';ui.sEdit=null;ui.sPre={type:a==='sdep'?'deposit':a==='swd'?'withdraw':'value',item:id};render();window.scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{const i=$('#sAmt');if(i)i.focus({preventScroll:true})},60);break;
+    case 'addSG':sv().groups.push({id:uid(),name:'Categorie nouă'});save();render();break;
+    case 'addSItem':sv().items.push({id:uid(),group:id,name:'Subcategorie nouă',currency:'RON',archived:false});save();render();break;
+    case 'delSG':if(!sv().items.some(i=>i.group===id)){sv().groups=sv().groups.filter(g=>g.id!==id);save();render()}break;
+    case 'archSI':{const x=sItem(id);x.archived=!x.archived;save();render();break}
+    case 'delSI':if(!sv().entries.some(x=>x.item===id)&&confirm('Ștergi subcategoria '+sItemName(id)+'?')){sv().items=sv().items.filter(i=>i.id!==id);save();render()}break;
+    case 'export':exportJSON();break;
+    case 'import':$('#importFile').click();break;
+    case 'reset':if(confirm('Ștergi TOATE datele din aplicație? Fă întâi un export dacă vrei să le păstrezi.')&&confirm('Sigur? Acțiunea nu se poate anula.')){S=mig(defaults());save();setNF();render();toast('Aplicația a fost resetată')}break;
+    case 'addAcc':S.accounts.push({id:uid(),name:'Card nou',type:'debit',currency:'RON',initial:0,limit:0,color:ACC_COLORS[S.accounts.length%ACC_COLORS.length],archived:false});save();render();break;
+    case 'archAcc':{const x=acc(id);x.archived=!x.archived;save();render();break}
+    case 'delAcc':if(!usedAcc(id)&&confirm('Ștergi cardul '+accName(id)+'?')){S.accounts=S.accounts.filter(x=>x.id!==id);save();render()}break;
+    case 'addCat':S.categories.push({id:uid(),name:'Categorie nouă',kind:el.dataset.kind,budget:0,archived:false});save();render();break;
+    case 'archCat':{const x=cat(id);x.archived=!x.archived;save();render();break}
+    case 'delCat':if(!usedCat(id)&&confirm('Ștergi categoria '+catName(id)+'?')){S.categories=S.categories.filter(x=>x.id!==id);save();render()}break;
+  }
+});
+document.addEventListener('change',e=>{
+  const el=e.target;
+  if(el.id==='fAcc'&&ui.type==='transfer'&&$('#fTo').value===el.value){const o=[...$('#fTo').options].find(o=>o.value!==el.value);if(o)$('#fTo').value=o.value}
+  if(el.dataset.f&&el.dataset.f!=='q'){ui.f[el.dataset.f]=el.value;ui.noFocus=true;render();return}
+  if(el.dataset.budget){const c=cat(el.dataset.budget);c.budget=Math.max(0,r2(num(el.value)));save();render();toast('Buget salvat');return}
+  if(el.dataset.sg){const g=sGroup(el.dataset.sg);g.name=el.value.trim()||'Categorie';save();render();return}
+  if(el.dataset.si){const i=sItem(el.dataset.si);if(el.dataset.k==='name')i.name=el.value.trim()||'Subcategorie';else if(el.dataset.k==='cur'){if(el.value!==i.currency&&usedSI(i.id)){ui.curChange={kind:'si',id:i.id,to:el.value};render();window.scrollTo({top:0,behavior:'smooth'});return}i.currency=el.value}else i.group=el.value;save();render();return}
+  if(el.dataset.acc){const x=acc(el.dataset.acc),k=el.dataset.k;
+    if(k==='name')x.name=el.value.trim()||'Card';
+    else if(k==='color')x.color=el.value;
+    else if(k==='cur'){if(el.value!==x.currency&&accHasRecs(x.id)){ui.curChange={kind:'acc',id:x.id,to:el.value};render();window.scrollTo({top:0,behavior:'smooth'});return}x.currency=el.value}
+    else if(k==='limit')x.limit=Math.max(0,r2(num(el.value)));
+    else if(k==='initial')x.initial=x.type==='credit'?-r2(num(el.value)):r2(num(el.value));
+    else if(k==='type'){const old=x.type;x.type=el.value;if(old!==x.type)x.initial=-num(x.initial)||0;if(x.type==='credit'&&!x.limit)x.limit=5000}
+    save();render();return}
+  if(el.dataset.cat){const c=cat(el.dataset.cat);if(el.dataset.k==='name')c.name=el.value.trim()||'Categorie';else c.budget=Math.max(0,r2(num(el.value)));save();render();return}
+  if(el.id==='cur'){S.currency=el.value;setNF();save();render();return}
+  if(el.dataset.loan){const l=loanOf(el.dataset.loan),k=el.dataset.k,v=el.value;
+    if(k==='name')l.name=v.trim()||'Credit';else if(k==='currency'){if(v!==l.currency&&S.tx.some(t=>t.loan===l.id)){ui.curChange={kind:'loan',id:l.id,to:v};render();window.scrollTo({top:0,behavior:'smooth'});return}l.currency=v}else if(k==='balanceDate')l.balanceDate=v||today();
+    else if(k==='payDay')l.payDay=Math.min(31,Math.max(1,parseInt(v,10)||25));else if(k==='account')l.account=v;else if(k==='category')l.category=v;
+    else if(k==='rate')l.rate=Math.max(0,r4(num(v)));else l[k]=Math.max(0,r2(num(v)));
+    save();render();return}
+  if(el.id==='lpAcc'){const l=loanOf($('#lpForm').dataset.id),c=accCur(el.value);$('#lpCur').textContent=c;if(ui.loanPayKind!=='extra')$('#lpAmt').value=String(conv(num(l.payment),l.currency,c)).replace('.',',')}
+  if(el.dataset.rate){const v=num(el.value);if(v>0){S.rates[el.dataset.rate]=r4(v);S.ratesDate='';save();render();toast('Curs salvat')}else render();return}
+  if(el.id==='fAcc'||el.id==='fTo')syncTx();
+  if(el.id==='sItem'||el.id==='sCard')syncSav();
+  if(el.id==='qAcc'){const q=$('#qCur');if(q)q.textContent=accCur(el.value)}
+});
+document.addEventListener('input',e=>{
+  const el=e.target;if(el.dataset.f==='q'){ui.f.q=el.value;clearTimeout(ui._q);ui._q=setTimeout(()=>{ui.noFocus=true;render();const i=document.querySelector('[data-f=q]');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},250)}
+});
+$('#importFile').addEventListener('change',e=>{
+  const file=e.target.files[0];if(!file)return;const rd=new FileReader();
+  rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!valid(d))throw 0;
+    if(confirm('Înlocuiești datele curente cu backup-ul "'+file.name+'" ('+d.tx.length+' tranzacții)?')){S=mig(d);save();setNF();render();toast('Backup importat')}}
+    catch(err){toast('Fișierul nu e un backup valid')}e.target.value=''};
+  rd.readAsText(file);
+});
+window.addEventListener('storage',e=>{if(e.key===KEY){S=load();setNF();render()}});
+
+render();
+try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js')}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+})();
+</script>
+</body>
+</html>
